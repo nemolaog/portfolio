@@ -1,48 +1,44 @@
-"use client";
-import { useLayoutEffect, useRef } from "react";
-import { motion } from "motion/react";
+// Run during HTML parsing before the header, never from a delayed hydration effect.
+const startIntro = `(() => {
+  const dialog = document.getElementById("welcome");
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  if (location.pathname !== "/" || location.hash || reduced.matches ||
+      !dialog?.showModal || document.readyState !== "loading" || scrollY) return;
+  try {
+    if (sessionStorage.getItem("intro")) return;
+    sessionStorage.setItem("intro", "1");
+  } catch { return; }
+  const close = () => dialog.close();
+  const timer = setTimeout(close, 2500);
+  window.addEventListener("pagehide", close);
+  window.addEventListener("hashchange", close);
+  reduced.addEventListener("change", close);
+  dialog.addEventListener("close", () => {
+    clearTimeout(timer);
+    window.removeEventListener("pagehide", close);
+    window.removeEventListener("hashchange", close);
+    reduced.removeEventListener("change", close);
+  }, {once:true});
+  dialog.showModal();
+})();`;
+
 export function IntroAnimation() {
-  const ref = useRef<HTMLDialogElement>(null);
-  useLayoutEffect(() => {
-    const el = ref.current;
-    if (
-      !el ||
-      location.hash ||
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    )
-      return;
-    try {
-      if (sessionStorage.getItem("intro")) return;
-    } catch {}
-    el.showModal();
-    const timer = setTimeout(() => el.close(), 2500);
-    return () => {
-      clearTimeout(timer);
-      el.close();
-    };
-  }, []);
   return (
-    <dialog
-      ref={ref}
-      className="intro"
-      aria-label="Welcome"
-      onClose={() => {
-        try {
-          sessionStorage.setItem("intro", "1");
-        } catch {}
-      }}
-    >
-      <motion.div
-        className="splash"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.5 }}
+    <>
+      <dialog
+        id="welcome"
+        className="intro"
+        aria-label="Welcome"
+        suppressHydrationWarning
       >
-        <div>
-          Welcome to<strong>Mohan&apos;s Portfolio</strong>
-        </div>
-        <button onClick={() => ref.current?.close()}>Skip intro →</button>
-      </motion.div>
-    </dialog>
+        <form method="dialog" className="splash">
+          <div>
+            Welcome to<strong>Mohan&apos;s Portfolio</strong>
+          </div>
+          <button type="submit">Skip intro →</button>
+        </form>
+      </dialog>
+      <script dangerouslySetInnerHTML={{ __html: startIntro }} />
+    </>
   );
 }

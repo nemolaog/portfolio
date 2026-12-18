@@ -1,12 +1,10 @@
 import { ArrowDownRight, MapPin } from "lucide-react";
 import { profile, skills, experience } from "@/data/site";
 import { About, Contact, Projects, Links, Tags } from "@/components/Sections";
-import { IntroAnimation } from "@/components/IntroAnimation";
 import { Button } from "@/components/ui/button";
 export default function Home() {
   return (
     <>
-      <IntroAnimation />
       <section id="home" className="hero">
         <div className="art" aria-hidden />
         <div className="relative">

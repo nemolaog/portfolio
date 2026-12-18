@@ -3,6 +3,7 @@ import "./globals.css";
 import { ThemeProvider } from "next-themes";
 import { Header } from "@/components/Header";
 import { nav, profile } from "@/data/site";
+import { IntroAnimation } from "@/components/IntroAnimation";
 import Link from "next/link";
 const title = profile.name + " | " + profile.role;
 const description =
@@ -21,6 +22,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           defaultTheme="dark"
           enableSystem={false}
         >
+          <IntroAnimation />
           <Header />
           <main className="wrap">{children}</main>
           <footer className="wrap flex flex-wrap gap-5 py-10 text-sm">
@@ -28,7 +30,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               © {new Date().getFullYear()} {profile.name}
             </span>
             {nav.map((n) => (
-              <Link key={n} href={"/#" + n.toLowerCase()}>
+              <Link key={n} tabIndex={0} href={"/#" + n.toLowerCase()}>
                 {n}
               </Link>
             ))}

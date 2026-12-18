@@ -12,13 +12,19 @@ async function project({ params }: Props) {
 }
 export async function generateMetadata(props: Props) {
   const { title, description } = await project(props);
-  return { title, description, openGraph: { title, description } };
+  return {
+    title,
+    description,
+    openGraph: { title: title + " | Mohan Ni", description, type: "article" },
+  };
 }
 export default async function Case(props: Props) {
   const p = await project(props);
   return (
     <section>
-      <Link href="/#projects">← Projects</Link>
+      <Link tabIndex={0} href="/#projects">
+        ← Projects
+      </Link>
       <h1 className="my-6 text-5xl font-bold">{p.title}</h1>
       <small>{p.status}</small>
       <p>{p.description}</p>
@@ -28,19 +34,28 @@ export default async function Case(props: Props) {
         {p.demo && <a href={p.demo}>Live demo ↗</a>}
       </div>
       <div className="grid sm:grid-cols-2 gap-6">
-        {p.images.map(({ src, alt }, i) => (
-          <Image
-            key={src}
-            src={src}
-            alt={alt}
-            width={i ? 450 : 1400}
-            height={900}
-            className={
-              "rounded-xl h-auto mx-auto " +
-              (i ? "max-h-[540px] w-auto" : "sm:col-span-2 w-full")
-            }
-          />
-        ))}
+        {p.images.map(({ src, alt, width, height }, i) => {
+          const portraitWidth = (540 * width) / height;
+          return (
+            <Image
+              key={src}
+              src={src}
+              alt={alt}
+              width={width}
+              height={height}
+              sizes={
+                i
+                  ? `(max-width: ${Math.ceil(portraitWidth / 0.88)}px) 88vw, ${Math.ceil(portraitWidth)}px`
+                  : "(max-width: 1318px) 88vw, 1160px"
+              }
+              style={i ? { maxWidth: portraitWidth } : undefined}
+              className={
+                "rounded-xl h-auto mx-auto w-full " +
+                (i ? "self-start" : "sm:col-span-2")
+              }
+            />
+          );
+        })}
       </div>
       {p.flow && <div className="card my-10">{p.flow.join(" → ")}</div>}
       {Object.entries(p.sections).map(([heading, body]) => (

@@ -1,16 +1,23 @@
-# Architecture
+# Portfolio architecture
 
 ```mermaid
 flowchart LR
-  Data[data/site.ts] --> Home
-  Data --> Pages[Section routes]
-  Data --> Cases[Static slug routes]
+  Data[data/site.ts] --> Published[Published records]
+  Published --> Cards[Server-rendered articles]
+  Published --> Slugs[Case study routes and metadata]
+  Cards --> Single[Static card]
+  Cards --> Multiple[Client carousel for multiple projects]
+  Layout --> Intro[Native welcome dialog]
   Layout --> Header[Client navigation and theme]
-  Layout --> Home
-  Home --> Intro[Session dialog]
-  Cases --> Images[Next Image]
+  Layout --> Pages[Server-rendered pages]
 ```
 
-Routes share server-rendered sections. The local shadcn-style Button uses Radix Slot and CVA for link composition. The static SVG endpoint projects a trefoil at build time. No client canvas or external font service is needed.
+Shared sections use H2 on the homepage and H1 on standalone routes. The projects section changes its card heading level accordingly. Case studies use intrinsic PNG dimensions with responsive image sizes. Each route supplies its own Open Graph title and description.
 
-The homepage renders independently. A client layout effect skips the dialog for deep links, reduced motion or a recorded session. Escape, the skip button and the timer close the native dialog and record the visit. Storage failure leaves the site usable.
+The carousel tracks an absolute destination index independently of intermediate scroll offsets. A second click advances from the requested index. Direct input releases the target. CSS snap positioning and reduced-motion media queries govern scrolling.
+
+The header tracks a pending anchor during smooth scrolling and reads section positions after settling or interruption. Browser history restores the anchor position. The mobile disclosure precedes its links in DOM order and returns focus to the trigger on Escape.
+
+The root layout renders a closed native dialog before the header. A static inline script runs during parsing on an eligible first home visit. Deep links, reduced motion, unavailable storage and disabled scripts leave the page accessible. The HTML dialog form and Escape work before hydration. CSS locks scrolling only while the dialog is open, so removal also releases the lock. CSS handles the entrance, text reveal and exit without Motion. An inline-script restriction would skip the intro unless the script is allowed by the site's CSP.
+
+The local Button uses Radix Slot and CVA. The SVG endpoint projects a trefoil at build time. Fonts are local.

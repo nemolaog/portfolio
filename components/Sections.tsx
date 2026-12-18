@@ -3,13 +3,13 @@ import { projects, profile } from "@/data/site";
 import { ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
+import { ProjectCarousel } from "./ProjectCarousel";
 export function Links() {
   return (
     <div className="flex gap-3 flex-wrap">
       {Object.entries({
         GitHub: profile.github,
         LinkedIn: profile.linkedin,
-        Email: profile.email && "mailto:" + profile.email,
         Resume: profile.resume,
       }).map(
         ([name, url]) =>
@@ -25,10 +25,11 @@ export function Links() {
     </div>
   );
 }
-export function About() {
+export function About({ standalone = false }: { standalone?: boolean }) {
+  const Heading = standalone ? "h1" : "h2";
   return (
     <section id="about">
-      <h2>About me</h2>
+      <Heading className="section-heading">About me</Heading>
       <p>
         My background in e-commerce and business shapes how I approach software.
         I start with a problem someone encounters, like understanding why a
@@ -39,53 +40,72 @@ export function About() {
     </section>
   );
 }
-export function Contact() {
+export function Contact({ standalone = false }: { standalone?: boolean }) {
+  const Heading = standalone ? "h1" : "h2";
   return (
     <section id="contact">
-      <h2>Get in touch</h2>
+      <Heading className="section-heading">Get in touch</Heading>
+      {profile.email && (
+        <p>
+          <a
+            className="underline underline-offset-4"
+            tabIndex={0}
+            href={"mailto:" + profile.email}
+          >
+            {profile.email}
+          </a>
+        </p>
+      )}
       <Links />
     </section>
   );
 }
-export function Projects() {
+export function Projects({ standalone = false }: { standalone?: boolean }) {
+  const Heading = standalone ? "h1" : "h2";
+  const Title = standalone ? "h2" : "h3";
+  const cards = projects.map((p) => (
+    <article
+      className="card lg:grid-cols-2 grid gap-8 items-center"
+      key={p.slug}
+    >
+      <div>
+        <span className="status">{p.status}</span>
+        <Title className="project-title">{p.title}</Title>
+        <p>{p.description}</p>
+        <Tags list={p.stack} />
+        <div className="flex flex-wrap gap-6 mt-7 font-bold">
+          <Link tabIndex={0} href={"/projects/" + p.slug}>
+            View case study ↗
+          </Link>
+          {p.repo && <a href={p.repo}>GitHub ↗</a>}
+          {p.demo && <a href={p.demo}>Live demo ↗</a>}
+        </div>
+      </div>
+      {p.images[0] && (
+        <Link
+          href={"/projects/" + p.slug}
+          className="relative aspect-[1.6] overflow-hidden rounded-xl"
+        >
+          <Image
+            src={p.images[0].src}
+            alt={p.images[0].alt}
+            fill
+            sizes="(min-width:1024px) 520px, 90vw"
+            className="object-cover object-top hover:scale-105 transition duration-500"
+          />
+        </Link>
+      )}
+    </article>
+  ));
   return (
     <section id="projects">
       <small>Selected work</small>
-      <h2>Featured projects</h2>
-      <div className="grid md:grid-cols-2 gap-5">
-        {projects.map((p) => (
-          <article
-            className="card first:md:col-span-2 first:lg:grid-cols-2 grid gap-8 items-center"
-            key={p.slug}
-          >
-            <div>
-              <span className="status">{p.status}</span>
-              <h3>{p.title}</h3>
-              <p>{p.description}</p>
-              <Tags list={p.stack} />
-              <div className="flex flex-wrap gap-6 mt-7 font-bold">
-                <Link href={"/projects/" + p.slug}>View case study ↗</Link>
-                {p.repo && <a href={p.repo}>GitHub ↗</a>}
-                {p.demo && <a href={p.demo}>Live demo ↗</a>}
-              </div>
-            </div>
-            {p.images[0] && (
-              <Link
-                href={"/projects/" + p.slug}
-                className="relative aspect-[1.6] overflow-hidden rounded-xl"
-              >
-                <Image
-                  {...p.images[0]}
-                  alt={p.images[0].alt}
-                  fill
-                  sizes="(min-width:1024px) 520px, 90vw"
-                  className="object-cover object-top hover:scale-105 transition duration-500"
-                />
-              </Link>
-            )}
-          </article>
-        ))}
-      </div>
+      <Heading className="section-heading">Featured projects</Heading>
+      {cards.length > 1 ? (
+        <ProjectCarousel count={cards.length}>{cards}</ProjectCarousel>
+      ) : (
+        cards
+      )}
     </section>
   );
 }

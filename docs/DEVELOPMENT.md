@@ -1,7 +1,26 @@
 # Development
 
-Run npm ci. Use npm run dev for editing. Run npm run typecheck, npm run lint, npm audit and npm run build before release.
+Use Node 24 LTS and npm. Run `npm ci` and `npm run dev`. No runtime secrets or database are required.
 
-Start the production build with `npm start -- -p 3100`. In a second terminal run `npm test`. The suite defaults to installed Edge. BASE_URL overrides the address. Set BROWSER to firefox or webkit after running the corresponding Playwright browser install. Screenshots go to the temporary directory.
+## Release checks
 
-Edit data/site.ts to add project records with unique slugs. Put authentic screenshots under public and supply descriptive alt text. Keep published false until ready. Rebuild to generate routes. Add verified roles newest first. Empty categories and contact URLs stay hidden.
+Run `npm run typecheck`, `npm run lint`, `npm audit` and `npm run build`. Start the production server with `npm start -- -H 127.0.0.1 -p 3100`. Use a second PowerShell terminal for the browser matrix.
+
+```powershell
+npx playwright install firefox webkit
+foreach ($engine in 'edge','firefox','webkit') {
+  $env:BROWSER = $engine
+  npm test
+  if ($LASTEXITCODE) { throw "$engine failed" }
+}
+```
+
+Edge must be installed locally. BASE_URL overrides http://127.0.0.1:3100. Each run uses isolated 1440, 390 and 820 pixel contexts. The suite runs axe on the home, case study and standalone pages. Page exceptions, console errors and hydration mismatch messages fail the run. Mobile underline assertions run with the menu open.
+
+The published card count comes from data/site.ts. The test harness bundles the actual carousel with esbuild in memory and mounts numbered slides only inside Playwright after route checks. This exercises rapid clicks even with one published project. No fixture route or test data ships to visitors.
+
+## Content
+
+Edit data/site.ts. Use unique slugs, real screenshot dimensions, descriptive alt text and verified roles. Only published entries generate links and static params. Empty categories and contact URLs stay hidden. Rebuild after content changes. Keep unpublished assets outside public until ready.
+
+Homepage screenshots use portfolio-ENGINE-WIDTH.png in the system temporary directory. Use the Next.js production server for these checks. Development overlays and hot reload can change focus or produce extra console messages.
