@@ -6,9 +6,11 @@ Use Node 24 LTS and npm. Run `npm ci`, then `npm run dev`. Open http://localhost
 
 For production, run `npm run build` then `npm start`.
 
-## Vercel
+## AWS deployment target
 
-After you choose to publish the repository, import it in Vercel, select the Next.js preset, use the repository root and Node 24, and keep default install, build and output settings. Review the preview on mobile and desktop before promoting it to production.
+Use [AWS Amplify Gen 3 with the Next.js adapter](https://docs.aws.amazon.com/amplify/latest/userguide/ssr-amplify-support.html) on Node 24. Keep static generation and Next Image optimization. The local Next.js build produces `.next`. The Amplify adapter produces `.amplify` for deployment.
+
+Follow the [AWS release runbook](docs/AWS.md) for clean Linux verification, preview checks and rollback. This repository has no active AWS deployment configuration and requires no runtime AWS credentials.
 
 See [Development](docs/DEVELOPMENT.md), [Architecture](docs/ARCHITECTURE.md), [Progress](docs/PROGRESS.md) and [Roadmap](docs/ROADMAP.md).
 [Desktop preview](docs/desktop.png) · [Mobile preview](docs/mobile.png)

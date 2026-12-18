@@ -1,5 +1,7 @@
 # Portfolio architecture
 
+The selected deployment target is [AWS Amplify Gen 3](AWS.md). The application keeps Next.js static routes, generated project pages and the image optimizer. Deployment configuration is deferred until hosting is authorized.
+
 ```mermaid
 flowchart LR
   Data[data/site.ts] --> Published[Published records]

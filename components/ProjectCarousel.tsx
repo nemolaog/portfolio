@@ -51,7 +51,7 @@ export function ProjectCarousel({
     };
   }, []);
 
-  function move(direction: number) {
+  function move(direction: number, keyboard: boolean) {
     const row = track.current;
     if (!row) return;
     // Advance from the requested slide even while a previous smooth scroll is running.
@@ -59,6 +59,20 @@ export function ProjectCarousel({
     const next = Math.max(0, Math.min(count - 1, current + direction));
     const slide = row.children[next];
     if (!(slide instanceof HTMLElement)) return;
+    // Move focus before disabling the boundary button. Tab then enters the case study.
+    if (keyboard && (next === 0 || next === count - 1)) {
+      const title = slide.querySelector<HTMLElement>(".project-title");
+      if (title) {
+        title.focus({ preventScroll: true });
+        const bounds = title.getBoundingClientRect();
+        const top =
+          (document.querySelector("header")?.getBoundingClientRect().bottom ??
+            0) + 12;
+        if (bounds.top < top || bounds.bottom > innerHeight) {
+          window.scrollBy({ top: bounds.top - top, behavior: "instant" });
+        }
+      }
+    }
     destination.current = next;
     setProgress(next / (count - 1));
     row.scrollTo({ left: slide.offsetLeft });
@@ -95,7 +109,7 @@ export function ProjectCarousel({
               type="button"
               aria-label={direction < 0 ? "Previous project" : "Next project"}
               disabled={direction < 0 ? progress <= 0.001 : progress >= 0.999}
-              onClick={() => move(direction)}
+              onClick={(event) => move(direction, event.detail === 0)}
               className="grid size-11 place-items-center rounded-full border border-[var(--line)] bg-[var(--panel)] enabled:hover:border-[var(--accent)] enabled:hover:text-[var(--accent)] disabled:cursor-default disabled:opacity-40"
             >
               {direction < 0 ? (

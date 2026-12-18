@@ -32,3 +32,11 @@ On Windows with Node 25.2.1, typecheck, lint, production build and npm audit pas
 ## GoSensei · 2026-12-18
 
 Added GoSensei as the second project at /projects/go-learning-platform. The teaching workflow, rules engine, classroom revision checks and prototype limitations are based on the local go-learning-platform source and documentation. The 1280 × 992 study board image is an exact copy of docs/studio.png from that workspace. No public repository or live demo was verified. The portfolio tests now distinguish the production carousel from the isolated rapid-click fixture and check the real GoSensei slide and case study.
+
+## Release candidate round 3 · 2026-12-18
+
+Based on b71e774. CR-015 moves keyboard focus to the destination heading before the boundary control becomes disabled. Tab then reaches the visible case study. Tests use both directions on the real homepage and projects carousel, alongside the existing rapid-click fixture. CR-016 records the proposed Node 24 Amplify Gen 3 adapter architecture and release checks in [AWS.md](AWS.md).
+
+On Windows, Node 24.24.0 and 25.2.1 both passed strict type checking, ESLint, npm audit (zero reported vulnerabilities) and production builds using the existing dependencies. All 18 combinations of Node version, Edge/Firefox/WebKit and 1440/390/820 widths passed, including 54 DPR checks. In a separate Edge negative control on each Node version, the injected exception failed only the 390px suite. Physical touch hardware was not tested.
+
+AWS suitability was evaluated against the official documentation. Clean Linux installation, adapter execution, deployment headers, CSP enforcement, edge caching and preview behaviour remain unverified. No infrastructure, DNS or deployment changes were made.

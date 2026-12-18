@@ -289,6 +289,41 @@ async function carousel(page) {
   await page.keyboard.press("Enter");
   await at(0);
 }
+async function keyboardCarousel(page) {
+  for (const [action, key, slug] of [
+    ["Next project", "Enter", "go-learning-platform"],
+    ["Previous project", "Space", "product-explorer"],
+  ]) {
+    const button = page.getByRole("button", { name: action });
+    await button.scrollIntoViewIfNeeded();
+    await button.focus();
+    await page.keyboard.press(key);
+    const link = page
+      .locator(`#projects a[href="/projects/${slug}"]`)
+      .filter({ hasText: "View case study" });
+    await page.waitForFunction((href) => {
+      const title = document.activeElement;
+      if (
+        !title?.matches(".project-title:focus-visible") ||
+        title.closest("article")?.querySelector("a")?.getAttribute("href") !==
+          href
+      )
+        return false;
+      const r = title.getBoundingClientRect();
+      return (
+        r.left >= 0 &&
+        r.right <= innerWidth &&
+        r.bottom <= innerHeight &&
+        title.contains(
+          document.elementFromPoint(r.left + 2, r.top + r.height / 2),
+        )
+      );
+    }, "/projects/" + slug);
+    assert(await button.isDisabled());
+    await page.keyboard.press("Tab");
+    assert(await link.evaluate((el) => el === document.activeElement));
+  }
+}
 async function disclosure(page) {
   const trigger = page.getByLabel("Navigation menu");
   const links = page.locator("nav a");
@@ -407,6 +442,7 @@ async function suite(width, create) {
   console.log(engine, width, "navigation");
   await navigation(p, width);
   await p.setViewportSize({ width, height: 900 });
+  await keyboardCarousel(p);
   await p
     .locator('#projects a[href="/projects/product-explorer"]')
     .filter({ hasText: "View case study" })
@@ -447,6 +483,7 @@ async function suite(width, create) {
   console.log(engine, width, "carousel");
   await carousel(p);
   await p.goto("/projects");
+  await keyboardCarousel(p);
   await p.getByRole("button", { name: "Next project" }).click();
   const go = p.locator("article").filter({ hasText: "GoSensei" });
   await p.waitForFunction(() => {

@@ -4,6 +4,8 @@ Use Node 24 LTS and npm. Run `npm ci` and `npm run dev`. No runtime secrets or d
 
 ## Release checks
 
+Use Node 24 for AWS parity. See [AWS release checks](AWS.md) for the Linux build and the separate adapter output. Local browser tests use the Next.js production server.
+
 Run `npm run typecheck`, `npm run lint`, `npm audit` and `npm run build`. Start the production server with `npm start -- -H 127.0.0.1 -p 3100`. Use a second PowerShell terminal for the browser matrix.
 
 ```powershell

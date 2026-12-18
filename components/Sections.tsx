@@ -70,7 +70,12 @@ export function Projects({ standalone = false }: { standalone?: boolean }) {
     >
       <div>
         <span className="status">{p.status}</span>
-        <Title className="project-title">{p.title}</Title>
+        <Title
+          className="project-title focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-indigo-400"
+          tabIndex={projects.length > 1 ? -1 : undefined}
+        >
+          {p.title}
+        </Title>
         <p>{p.description}</p>
         <Tags list={p.stack} />
         <div className="flex flex-wrap gap-6 mt-7 font-bold">
